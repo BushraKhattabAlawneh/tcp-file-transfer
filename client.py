@@ -44,7 +44,7 @@ class Packet:
         self.payload = payload
 
     def to_bytes(self):
-        crc = binascii.crc32(self.payload) & 0xFFFFFFFF
+        crc = binascii.crc32(self.payload)
         header = struct.pack(">BBHI", self.type, self.flags, self.seq_num, len(self.payload))
         header += struct.pack(">I", crc)
         return header + self.payload
@@ -61,7 +61,7 @@ def recv_packet(sock):
 
     payload = _recv_all(sock, payload_len) if payload_len > 0 else b""
 
-    crc_actual = binascii.crc32(payload) & 0xFFFFFFFF
+    crc_actual = binascii.crc32(payload)
     if crc_actual != crc_expected:
         raise Exception(f"Checksum failed! expected={crc_expected:#x} got={crc_actual:#x}")
 
@@ -150,7 +150,7 @@ def download_file(sock, remote_path, cwd):
                 print(f"Error: expected DATA packet, got {dpkt.type}")
                 return
             f.write(dpkt.payload)
-            crc = binascii.crc32(dpkt.payload, crc) & 0xFFFFFFFF
+            crc = binascii.crc32(dpkt.payload, crc)
             received += len(dpkt.payload)
             # send ACK
             send_packet(sock, Packet(MSG_DATA_ACK, seq_num=dpkt.seq_num,
@@ -222,7 +222,7 @@ def download_folder(sock, remote_path, cwd):
                     print(f"Error receiving {filename}")
                     return
                 f.write(dpkt.payload)
-                crc = binascii.crc32(dpkt.payload, crc) & 0xFFFFFFFF
+                crc = binascii.crc32(dpkt.payload, crc)
                 received += len(dpkt.payload)
                 send_packet(sock, Packet(MSG_DATA_ACK, seq_num=dpkt.seq_num,
                                          payload=struct.pack(">H", dpkt.seq_num)))

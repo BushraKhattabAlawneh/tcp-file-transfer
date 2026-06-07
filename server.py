@@ -42,7 +42,7 @@ class Packet:
         self.payload = payload
 
     def to_bytes(self):
-        crc = binascii.crc32(self.payload) & 0xFFFFFFFF
+        crc = binascii.crc32(self.payload)
         header = struct.pack(">BBHI", self.type, self.flags, self.seq_num, len(self.payload))
         header += struct.pack(">I", crc)
         return header + self.payload
@@ -59,7 +59,7 @@ def recv_packet(sock):
 
     payload = _recv_all(sock, payload_len) if payload_len > 0 else b""
 
-    crc_actual = binascii.crc32(payload) & 0xFFFFFFFF
+    crc_actual = binascii.crc32(payload)
     if crc_actual != crc_expected:
         raise Exception(f"Checksum failed! expected={crc_expected:#x} got={crc_actual:#x}")
 
@@ -97,7 +97,7 @@ def crc32_file(filepath):
             if not chunk:
                 break
             crc = binascii.crc32(chunk, crc)
-    return crc & 0xFFFFFFFF
+    return crc
 
 
 # ---- Server logic ----
